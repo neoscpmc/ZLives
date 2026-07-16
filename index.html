@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZLives - Moonlight Studios</title>
+    <style>
+        /* BASE & PALETTE MOONLIGHT */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0914;
+            color: #efeff1;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* SCHERMATE DI ACCESSO (LOGIN / REGISTER) */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(circle, #1c153a 0%, #0b0914 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+        }
+
+        .auth-card {
+            background-color: #141124;
+            border: 2px solid #231d3d;
+            border-radius: 12px;
+            padding: 40px;
+            width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .lang-selector {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #231d3d;
+            color: white;
+            border: 1px solid #3c326d;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            outline: none;
+            font-size: 12px;
+        }
+
+        .auth-card h2 {
+            color: #9b5de5;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #8c82b3;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            background: #1f1b35;
+            border: 1px solid #3c326d;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #f15bb5;
+        }
+
+        .auth-btn {
+            width: 100%;
+            background: #f15bb5;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 16px;
+        }
+
+        .auth-btn:hover {
+            background: #d8459e;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 13.5px;
+            color: #8c82b3;
+        }
+
+        .auth-switch span {
+            color: #00f5d4;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .error-msg {
+            color: #ff4d4d;
+            background: rgba(255, 77, 77, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ff4d4d;
+            margin-bottom: 15px;
+            font-size: 13.5px;
+            display: none;
+            text-align: center;
+        }
+
+        /* INTERFACCIA PRINCIPALE (DOPO IL LOGIN) */
+        .app-layout {
+            display: none; /* Si attiva dopo il login */
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* NAVBAR */
+        header {
+            background-color: #141124;
+            height: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 2px solid #231d3d;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #9b5de5;
+        }
+
+        .nav-home-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .nav-home-btn:hover {
+            color: #00f5d4;
+            transform: scale(1.1);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-live {
+            background-color: #f15bb5;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-live:hover {
+            background-color: #d8459e;
+        }
+
+        .user-avatar-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #9b5de5;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid #231d3d;
+            overflow: hidden;
+        }
+
+        .user-avatar-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* STRUTTURA CONTENUTI */
+        .main-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 60px);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            background-color: #0e0b1c;
+            padding: 15px;
+            border-right: 2px solid #231d3d;
+        }
+
+        .sidebar h3 {
+            font-size: 13px;
+            text-transform: uppercase;
+            color: #8c82b3;
+            margin-bottom: 15px;
+        }
+
+        .channels {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .channel-fake {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #ff4d4d;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+
+        /* AREA CAMBIANTE (PAGINE) */
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background-color: #0b0914;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* SCHERMATA HOME (STREAMING) */
+        .no-streams-box {
+            text-align: center;
+            padding: 100px 20px;
+            border: 2px dashed #231d3d;
+            border-radius: 12px;
+            background: #0e0b1c;
+        }
+
+        .no-streams-box h3 {
+            color: #8c82b3;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        /* SCHERMATA PROFILO */
+        .profile-card {
+            background-color: #141124;
+            border: 2px solid #231d3d;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .profile-avatar-setup {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .profile-pic-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #9b5de5;
+            border: 3px solid #f15bb5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            overflow: hidden;
+        }
+
+        .profile-pic-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-upload-btn {
+            background: #231d3d;
+            border: 1px solid #3c326d;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* SCHERMATA OBS / LIVE CREATOR */
+        .obs-container {
+            display: flex;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .obs-screen {
+            flex: 2;
+            background: #000;
+            border-radius: 12px;
+            border: 2px solid #231d3d;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .obs-screen video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .obs-controls {
+            flex: 1;
+            background: #141124;
+            border: 2px solid #231d3d;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .obs-header {
+            border-bottom: 1px solid #231d3d;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .obs-header h3 {
+            color: #00f5d4;
+        }
+
+        .obs-btn-stop {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .obs-btn-stop:hover {
+            background: #cc3333;
+        }
+
+        /* NOTIFICA SUCCESSO / INFO */
+        .toast-msg {
+            color: #00f5d4;
+            background: rgba(0, 245, 212, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #00f5d4;
+            margin-top: 15px;
+            font-size: 13.5px;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container" id="authScreen">
+        <div class="auth-card">
+            <select class="lang-selector" id="langSelector" onchange="changeLanguage()">
+                <option value="it">Italiano</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="de">Deutsch</option>
+            </select>
+            
+            <h2 id="authTitle">Accedi a ZLives</h2>
+            
+            <div class="error-msg" id="authError">accesso errato Prova di nuovo!</div>
+            
+            <div class="form-group">
+                <label id="lblUser" for="authUsername">Username</label>
+                <input type="text" id="authUsername" placeholder="Inserisci username">
+            </div>
+            
+            <div class="form-group">
+                <label id="lblPass" for="authPassword">Password</label>
+                <input type="password" id="authPassword" placeholder="Inserisci password">
+            </div>
+            
+            <button class="auth-btn" id="authSubmit" onclick="handleAuthSubmit()">Accedi</button>
+            
+            <div class="auth-switch" id="authSwitchText">
+                Non hai un account? <span onclick="toggleAuthMode()" id="authLink">Registrati</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-layout" id="appLayout">
+        <header>
+            <div class="logo-area">
+                <button class="nav-home-btn" onclick="showPage('home')">🏠</button>
+                <div class="logo">ZLives</div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-live" id="btnGoLive" onclick="startScreenShare()">VAI IN LIVE</button>
+                <div class="user-avatar-btn" onclick="showPage('profile')" id="navAvatar">U</div>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <aside class="sidebar">
+                <h3 id="sideTitle">Canali Consigliati</h3>
+                <div class="channels">
+                    <div class="channel-fake">
+                        <div class="user-avatar-btn" style="width: 30px; height: 30px; font-size: 12px; background: #f15bb5;">DIR</div>
+                        <span>Director_SCP</span>
+                        <div class="status-dot"></div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content-area">
+                
+                <div class="page active" id="page-home">
+                    <div class="no-streams-box">
+                        <h3 id="noStreamsText">Al momento non ce nessuna stream riprova dopo !</h3>
+                    </div>
+                </div>
+
+                <div class="page" id="page-profile">
+                    <div class="profile-card">
+                        <h2 style="color: #9b5de5; margin-bottom: 20px; text-align: center;" id="profTitle">Gestione Profilo</h2>
+                        
+                        <div class="profile-avatar-setup">
+                            <div class="profile-pic-preview" id="profilePicContainer">U</div>
+                            <label class="file-upload-btn" for="avatarUpload">Carica Nuova Foto</label>
+                            <input type="file" id="avatarUpload" style="display: none;" accept="image/*" onchange="uploadAvatar()">
+                        </div>
+
+                        <div class="error-msg" id="profileError"></div>
+                        <div class="toast-msg" id="profileSuccess">Profilo salvato con successo!</div>
+
+                        <div class="form-group">
+                            <label id="lblProfUser">Username (Modificabile ogni 7 giorni)</label>
+                            <input type="text" id="profUsername">
+                        </div>
+
+                        <div class="form-group">
+                            <label id="lblProfName">Nome Visualizzato</label>
+                            <input type="text" id="profDisplayName" placeholder="Il tuo nome">
+                        </div>
+
+                        <div class="form-group">
+                            <label id="lblProfDesc">Descrizione Canale</label>
+                            <input type="text" id="profBio" placeholder="Racconta qualcosa di te...">
+                        </div>
+
+                        <button class="auth-btn" style="background-color: #00f5d4; color: #0b0914;" onclick="saveProfile()" id="btnSaveProfile">Salva Modifiche</button>
+                    </div>
+                </div>
+
+                <div class="page" id="page-obs">
+                    <div class="obs-container">
+                        <div class="obs-screen">
+                            <video id="obsVideoPreview" autoplay playsinline></video>
+                        </div>
+                        <div class="obs-controls">
+                            <div>
+                                <div class="obs-header">
+                                    <h3>LIVE STUDIO (OBS-Web)</h3>
+                                    <p style="font-size: 12px; color: #8c82b3;">Stai trasmettendo la tua area di lavoro.</p>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                    <div style="background: #1f1b35; padding: 10px; border-radius: 6px; font-size: 13px;">
+                                        <strong>Stato:</strong> <span style="color: #00f5d4;">ONLINE</span>
+                                    </div>
+                                    <div style="background: #1f1b35; padding: 10px; border-radius: 6px; font-size: 13px;">
+                                        <strong>Risoluzione:</strong> Autodetect (1080p)
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="obs-btn-stop" onclick="stopScreenShare()" id="btnStopLive">Interrompi Trasmissione</button>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // TRADUZIONI LINGUE
+        const translations = {
+            it: {
+                loginTitle: "Accedi a ZLives",
+                registerTitle: "Crea Account ZLives",
+                lblUser: "Username",
+                lblPass: "Password",
+                btnLogin: "Accedi",
+                btnRegister: "Registrati",
+                switchRegister: "Non hai un account? Registrati",
+                switchLogin: "Hai già un account? Accedi",
+                loginError: "accesso errato Prova di nuovo!",
+                noStreams: "Al momento non ce nessuna stream riprova dopo !",
+                profTitle: "Gestione Profilo",
+                lblProfUser: "Username (Modificabile ogni 7 giorni)",
+                lblProfName: "Nome Visualizzato",
+                lblProfDesc: "Descrizione Canale",
+                btnSaveProfile: "Salva Modifiche",
+                successProfile: "Profilo modificato!",
+                errorUsernameTimer: "Puoi cambiare username solo ogni 7 giorni!",
+                sideTitle: "Canali Consigliati",
+                btnGoLive: "VAI IN LIVE"
+            },
+            en: {
+                loginTitle: "Login to ZLives",
+                registerTitle: "Create ZLives Account",
+                lblUser: "Username",
+                lblPass: "Password",
+                btnLogin: "Login",
+                btnRegister: "Register",
+                switchRegister: "Don't have an account? Register",
+                switchLogin: "Already have an account? Login",
+                loginError: "Incorrect login, try again!",
+                noStreams: "No streams currently live, try again later!",
+                profTitle: "Manage Profile",
+                lblProfUser: "Username (Changeable every 7 days)",
+                lblProfName: "Display Name",
+                lblProfDesc: "Channel Description",
+                btnSaveProfile: "Save Changes",
+                successProfile: "Profile updated successfully!",
+                errorUsernameTimer: "You can only change your username once every 7 days!",
+                sideTitle: "Recommended Channels",
+                btnGoLive: "GO LIVE"
+            },
+            fr: {
+                loginTitle: "Se connecter à ZLives",
+                registerTitle: "Créer un compte",
+                lblUser: "Nom d'utilisateur",
+                lblPass: "Mot de passe",
+                btnLogin: "Se connecter",
+                btnRegister: "S'inscrire",
+                switchRegister: "Pas de compte ? S'inscrire",
+                switchLogin: "Déjà un compte ? Se connecter",
+                loginError: "Accès refusé, réessayez !",
+                noStreams: "Aucun stream disponible pour le moment !",
+                profTitle: "Gérer le profil",
+                lblProfUser: "Nom d'utilisateur (Tous les 7 jours)",
+                lblProfName: "Nom affiché",
+                lblProfDesc: "Description de la chaîne",
+                btnSaveProfile: "Sauvegarder",
+                successProfile: "Profil mis à jour !",
+                errorUsernameTimer: "Changement d'utilisateur interdit avant 7 jours !",
+                sideTitle: "Chaînes recommandées",
+                btnGoLive: "LANCER UN LIVE"
+            },
+            es: {
+                loginTitle: "Iniciar sesión en ZLives",
+                registerTitle: "Crear cuenta ZLives",
+                lblUser: "Usuario",
+                lblPass: "Contraseña",
+                btnLogin: "Iniciar sesión",
+                btnRegister: "Registrarse",
+                switchRegister: "¿No tienes cuenta? Regístrate",
+                switchLogin: "¿Ya tienes cuenta? Inicia sesión",
+                loginError: "¡Acceso incorrecto, inténtalo de nuevo!",
+                noStreams: "¡No hay transmisiones en vivo ahora, vuelve más tarde!",
+                profTitle: "Editar Perfil",
+                lblProfUser: "Usuario (Modificable cada 7 días)",
+                lblProfName: "Nombre de pantalla",
+                lblProfDesc: "Descripción del canal",
+                btnSaveProfile: "Guardar Cambios",
+                successProfile: "¡Perfil actualizado!",
+                errorUsernameTimer: "¡Solo puedes cambiar tu usuario cada 7 días!",
+                sideTitle: "Canales recomendados",
+                btnGoLive: "TRANSMITIR"
+            },
+            de: {
+                loginTitle: "Einloggen bei ZLives",
+                registerTitle: "ZLives-Konto erstellen",
+                lblUser: "Benutzername",
+                lblPass: "Passwort",
+                btnLogin: "Einloggen",
+                btnRegister: "Registrieren",
+                switchRegister: "Kein Konto? Registrieren",
+                switchLogin: "Konto vorhanden? Einloggen",
+                loginError: "Falsche Anmeldung, versuche es erneut!",
+                noStreams: "Im Moment ist kein Stream online!",
+                profTitle: "Profil verwalten",
+                lblProfUser: "Benutzername (Alle 7 Tage änderbar)",
+                lblProfName: "Anzeigename",
+                lblProfDesc: "Kanalbeschreibung",
+                btnSaveProfile: "Speichern",
+                successProfile: "Profil aktualisiert!",
+                errorUsernameTimer: "Namensänderung nur alle 7 Tage erlaubt!",
+                sideTitle: "Empfohlene Kanäle",
+                btnGoLive: "LIVE GEHEN"
+            }
+        };
+
+        let currentLang = 'it';
+        let isRegisterMode = false;
+        let currentUser = null;
+        let localStream = null;
+
+        // CAMBIO LINGUA DINAMICO
+        function changeLanguage() {
+            currentLang = document.getElementById('langSelector').value;
+            const t = translations[currentLang];
+            
+            document.getElementById('lblUser').innerText = t.lblUser;
+            document.getElementById('lblPass').innerText = t.lblPass;
+            document.getElementById('noStreamsText').innerText = t.noStreams;
+            document.getElementById('profTitle').innerText = t.profTitle;
+            document.getElementById('lblProfUser').innerText = t.lblProfUser;
+            document.getElementById('lblProfName').innerText = t.lblProfName;
+            document.getElementById('lblProfDesc').innerText = t.lblProfDesc;
+            document.getElementById('btnSaveProfile').innerText = t.btnSaveProfile;
+            document.getElementById('sideTitle').innerText = t.sideTitle;
+            document.getElementById('btnGoLive').innerText = t.btnGoLive;
+
+            if (isRegisterMode) {
+                document.getElementById('authTitle').innerText = t.registerTitle;
+                document.getElementById('authSubmit').innerText = t.btnRegister;
+                document.getElementById('authSwitchText').innerHTML = t.switchLogin.replace("Accedi", `<span onclick="toggleAuthMode()" id="authLink">Accedi</span>`);
+            } else {
+                document.getElementById('authTitle').innerText = t.loginTitle;
+                document.getElementById('authSubmit').innerText = t.btnLogin;
+                document.getElementById('authSwitchText').innerHTML = t.switchRegister.replace("Registrati", `<span onclick="toggleAuthMode()" id="authLink">Registrati</span>`);
+            }
+        }
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('authError').style.display = 'none';
+            changeLanguage();
+        }
+
+        // DATABASE ACCOUNT FITTIZIO IN LOCALSTORAGE
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('zl_users')) || {};
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('zl_users', JSON.stringify(users));
+        }
+
+        // AUTENTICAZIONE (LOGIN / REGISTRAZIONE)
+        function handleAuthSubmit() {
+            const userIn = document.getElementById('authUsername').value.trim().toLowerCase();
+            const passIn = document.getElementById('authPassword').value.trim();
+            const errBox = document.getElementById('authError');
+            const t = translations[currentLang];
+
+            if (!userIn || !passIn) {
+                errBox.innerText = t.loginError;
+                errBox.style.display = 'block';
+                return;
+            }
+
+            let users = getUsers();
+
+            if (isRegisterMode) {
+                // Registrazione
+                if (users[userIn]) {
+                    errBox.innerText = "Username occupato!";
+                    errBox.style.display = 'block';
+                } else {
+                    users[userIn] = {
+                        username: userIn,
+                        password: passIn,
+                        displayName: userIn,
+                        bio: "",
+                        avatar: "",
+                        lastUsernameChange: 0
+                    };
+                    saveUsers(users);
+                    isRegisterMode = false;
+                    errBox.style.display = 'none';
+                    alert("Registrazione completata! Ora puoi accedere.");
+                    changeLanguage();
+                }
+            } else {
+                // Login
+                if (users[userIn] && users[userIn].password === passIn) {
+                    currentUser = users[userIn];
+                    document.getElementById('authScreen').style.display = 'none';
+                    document.getElementById('appLayout').style.display = 'flex';
+                    setupAppValues();
+                    showPage('home');
+                } else {
+                    errBox.innerText = t.loginError;
+                    errBox.style.display = 'block';
+                }
+            }
+        }
+
+        // POPOLAZIONE DATI APP
+        function setupAppValues() {
+            updateAvatarVisuals();
+            document.getElementById('profUsername').value = currentUser.username;
+            document.getElementById('profDisplayName').value = currentUser.displayName || "";
+            document.getElementById('profBio').value = currentUser.bio || "";
+        }
+
+        function updateAvatarVisuals() {
+            const container = document.getElementById('profilePicContainer');
+            const navAvatar = document.getElementById('navAvatar');
+            const firstLetter = currentUser.displayName ? currentUser.displayName.charAt(0).toUpperCase() : "U";
+
+            if (currentUser.avatar) {
+                const imgHTML = `<img src="${currentUser.avatar}" />`;
+                container.innerHTML = imgHTML;
+                navAvatar.innerHTML = imgHTML;
+            } else {
+                container.innerHTML = firstLetter;
+                navAvatar.innerHTML = firstLetter;
+            }
+        }
+
+        // SALVATAGGIO PROFILO CON TIMER 7 GIORNI
+        function saveProfile() {
+            const newUsername = document.getElementById('profUsername').value.trim().toLowerCase();
+            const newDisplayName = document.getElementById('profDisplayName').value.trim();
+            const newBio = document.getElementById('profBio').value.trim();
+            
+            const errBox = document.getElementById('profileError');
+            const successBox = document.getElementById('profileSuccess');
+            const t = translations[currentLang];
+
+            errBox.style.display = 'none';
+            successBox.style.display = 'none';
+
+            let users = getUsers();
+
+            // Controllo cambio username
+            if (newUsername !== currentUser.username) {
+                const now = Date.now();
+                const sevenDays = 7 * 24 * 60 * 60 * 1000;
+                const timePassed = now - (currentUser.lastUsernameChange || 0);
+
+                if (timePassed < sevenDays) {
+                    const daysLeft = Math.ceil((sevenDays - timePassed) / (1000 * 60 * 60 * 24));
+                    errBox.innerText = `${t.errorUsernameTimer} (Ancora ${daysLeft} giorni)`;
+                    errBox.style.display = 'block';
+                    return;
+                }
+
+                if (users[newUsername]) {
+                    errBox.innerText = "Questo username è già in uso!";
+                    errBox.style.display = 'block';
+                    return;
+                }
+
+                // Esegui cambio chiave database per l'username
+                delete users[currentUser.username];
+                currentUser.username = newUsername;
+                currentUser.lastUsernameChange = now;
+            }
+
+            currentUser.displayName = newDisplayName;
+            currentUser.bio = newBio;
+            users[currentUser.username] = currentUser;
+            
+            saveUsers(users);
+            setupAppValues();
+
+            successBox.innerText = t.successProfile;
+            successBox.style.display = 'block';
+            setTimeout(() => successBox.style.display = 'none', 3000);
+        }
+
+        // CARICAMENTO AVATAR IN BASE64
+        function uploadAvatar() {
+            const file = document.getElementById('avatarUpload').files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onloadend = function () {
+                currentUser.avatar = reader.result;
+                updateAvatarVisuals();
+            }
+            reader.readAsDataURL(file);
+        }
+
+        // NAVIGATION TRA LE SCHERMATE
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById('page-' + pageId).classList.add('active');
+        }
+
+        // COSE DA OBS - AVVIA CONDIVISIONE SCHERMO (WebRTC)
+        async function startScreenShare() {
+            try {
+                localStream = await navigator.mediaDevices.getDisplayMedia({
+                    video: true,
+                    audio: true
+                });
+
+                // Mostra la finestra OBS con il segnale video della cattura dello schermo
+                const videoPreview = document.getElementById('obsVideoPreview');
+                videoPreview.srcObject = localStream;
+                
+                showPage('obs');
+
+                // Se l'utente termina la cattura dallo strumento del browser nativo
+                localStream.getVideoTracks()[0].onended = function () {
+                    stopScreenShare();
+                };
+
+            } catch (err) {
+                console.error("Cancellato o Errore nel caricamento della condivisione schermo: ", err);
+                alert("Condivisione schermo annullata o non supportata dal browser.");
+            }
+        }
+
+        // FERMA LA DIRETTA
+        function stopScreenShare() {
+            if (localStream) {
+                let tracks = localStream.getTracks();
+                tracks.forEach(track => track.stop());
+                localStream = null;
+            }
+            document.getElementById('obsVideoPreview').srcObject = null;
+            showPage('home');
+        }
+    </script>
+</body>
+</html>

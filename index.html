@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ZLives - Moonlight Studios</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.4.7/peerjs.min.js"></script>
     <style>
         /* BASE & PALETTE MOONLIGHT */
         * {
@@ -41,7 +42,7 @@
             border: 2px solid #231d3d;
             border-radius: 12px;
             padding: 40px;
-            width: 400px;
+            width: 420px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
             position: relative;
         }
@@ -110,6 +111,13 @@
             background: #d8459e;
         }
 
+        .auth-btn:disabled {
+            background: #231d3d !important;
+            color: #8c82b3 !important;
+            cursor: not-allowed !important;
+            border: 1px solid #3c326d;
+        }
+
         .auth-switch {
             text-align: center;
             margin-top: 15px;
@@ -135,9 +143,48 @@
             text-align: center;
         }
 
+        /* ACCOUNT SALVATI SUL DISPOSITIVO */
+        .saved-accounts-box {
+            margin-top: 20px;
+            border-top: 1px solid #231d3d;
+            padding-top: 15px;
+            display: none;
+        }
+
+        .saved-accounts-box p {
+            font-size: 12px;
+            color: #8c82b3;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .saved-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .saved-user-btn {
+            background: #1f1b35;
+            border: 1px solid #3c326d;
+            color: #00f5d4;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .saved-user-btn:hover {
+            background: #9b5de5;
+            color: white;
+            border-color: #9b5de5;
+        }
+
         /* INTERFACCIA PRINCIPALE (DOPO IL LOGIN) */
         .app-layout {
-            display: none; /* Si attiva dopo il login */
+            display: none;
             flex-direction: column;
             height: 100vh;
         }
@@ -263,6 +310,9 @@
             border-radius: 50%;
             margin-left: auto;
         }
+        .status-dot.online {
+            background: #00f5d4;
+        }
 
         /* AREA CAMBIANTE (PAGINE) */
         .content-area {
@@ -274,6 +324,7 @@
 
         .page {
             display: none;
+            height: 100%;
         }
 
         .page.active {
@@ -293,6 +344,122 @@
             color: #8c82b3;
             font-size: 20px;
             margin-bottom: 10px;
+        }
+
+        /* LAYOUT SPETTATORE CON CHAT CO-ESISTENTE */
+        .viewer-live-layout {
+            display: flex;
+            gap: 20px;
+            height: 100%;
+            max-height: calc(100vh - 120px);
+        }
+
+        .viewer-player-container {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .viewer-player-container video {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 12px;
+            border: 2px solid #231d3d;
+        }
+
+        /* COMPONENTE CHAT COERENTE PER SPETTATORI E STREAMER */
+        .chat-container {
+            width: 320px;
+            background: #141124;
+            border: 2px solid #231d3d;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header {
+            padding: 12px 15px;
+            border-bottom: 1px solid #231d3d;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-message {
+            display: flex;
+            gap: 10px;
+            font-size: 13.5px;
+            align-items: flex-start;
+        }
+
+        .chat-message-content {
+            flex: 1;
+            min-width: 0;
+            word-wrap: break-word;
+        }
+
+        .user-tag {
+            font-weight: bold;
+            color: #00f5d4;
+            margin-right: 5px;
+        }
+
+        .streamer-tag {
+            font-weight: bold;
+            color: #f15bb5;
+            margin-right: 5px;
+        }
+
+        .chat-input-area {
+            padding: 10px;
+            border-top: 1px solid #231d3d;
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            background: #1f1b35;
+            border: 1px solid #3c326d;
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .chat-input-area input:focus {
+            border-color: #f15bb5;
+        }
+
+        .chat-input-area button {
+            background: #9b5de5;
+            color: white;
+            border: none;
+            padding: 0 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .chat-input-area button:hover {
+            background: #f15bb5;
         }
 
         /* SCHERMATA PROFILO */
@@ -349,7 +516,7 @@
         }
 
         .obs-screen {
-            flex: 2;
+            flex: 3;
             background: #000;
             border-radius: 12px;
             border: 2px solid #231d3d;
@@ -368,7 +535,7 @@
         }
 
         .obs-controls {
-            flex: 1;
+            width: 250px;
             background: #141124;
             border: 2px solid #231d3d;
             border-radius: 12px;
@@ -415,6 +582,75 @@
             display: none;
             text-align: center;
         }
+
+        /* POPUP SELEZIONE RESTRINZIONI OBS */
+        .obs-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 9, 20, 0.9);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .obs-modal-card {
+            background: #141124;
+            border: 2px solid #231d3d;
+            border-radius: 12px;
+            padding: 25px;
+            width: 440px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        .obs-modal-card h3 {
+            color: #9b5de5;
+            margin-bottom: 15px;
+            font-size: 22px;
+            text-align: center;
+        }
+
+        .obs-checkbox-group {
+            margin-bottom: 15px;
+        }
+
+        .obs-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 10px;
+            background: #1f1b35;
+            border: 1px solid #3c326d;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+
+        .obs-checkbox-label:hover {
+            border-color: #f15bb5;
+        }
+
+        .obs-checkbox-label input {
+            width: 18px;
+            height: 18px;
+            accent-color: #f15bb5;
+        }
+
+        .obs-warning-box {
+            background: rgba(255, 173, 173, 0.08);
+            border: 1px solid rgba(255, 173, 173, 0.3);
+            color: #ffadad;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
     </style>
 </head>
 <body>
@@ -448,6 +684,48 @@
             <div class="auth-switch" id="authSwitchText">
                 Non hai un account? <span onclick="toggleAuthMode()" id="authLink">Registrati</span>
             </div>
+
+            <div class="saved-accounts-box" id="savedAccountsContainer">
+                <p>Account salvati su questo dispositivo:</p>
+                <div class="saved-list" id="savedAccountsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="obs-modal" id="obsSetupModal">
+        <div class="obs-modal-card">
+            <h3>Pannello OBS Live Stream</h3>
+            
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label style="color: #8c82b3; font-size: 13px;">Titolo della Live</label>
+                <input type="text" id="setupStreamTitle" placeholder="Inserisci un titolo accattivante..." style="width: 100%; background: #1f1b35; border: 1px solid #3c326d; color: white; padding: 10px; border-radius: 8px; outline: none; font-size: 13.5px;">
+            </div>
+
+            <div class="obs-checkbox-group">
+                <label class="obs-checkbox-label">
+                    <input type="checkbox" id="setupCam">
+                    <span>Abilita Webcam (Fotocamera)</span>
+                </label>
+                
+                <label class="obs-checkbox-label">
+                    <input type="checkbox" id="setupMic" checked>
+                    <span>Abilita Microfono (Audio Voce)</span>
+                </label>
+                
+                <label class="obs-checkbox-label">
+                    <input type="checkbox" id="setupSysAudio" checked>
+                    <span>Cattura Audio del PC (Suoni/Gioco)</span>
+                </label>
+            </div>
+
+            <div class="obs-warning-box">
+                ⚠️ <strong>Evita l'effetto specchio:</strong> Quando avvii la diretta, seleziona l'opzione <strong>"Finestra"</strong> e scegli il gioco (es. Minecraft) anziché l'intero schermo!
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="auth-btn" style="background: #231d3d; color: white;" onclick="closeObsModal()">Annulla</button>
+                <button class="auth-btn" onclick="confirmStartLive()">Avvia Diretta</button>
+            </div>
         </div>
     </div>
 
@@ -458,7 +736,7 @@
                 <div class="logo">ZLives</div>
             </div>
             <div class="header-actions">
-                <button class="btn-live" id="btnGoLive" onclick="startScreenShare()">VAI IN LIVE</button>
+                <button class="btn-live" id="btnGoLive" onclick="openObsModal()">VAI IN LIVE</button>
                 <div class="user-avatar-btn" onclick="showPage('profile')" id="navAvatar">U</div>
             </div>
         </header>
@@ -468,9 +746,9 @@
                 <h3 id="sideTitle">Canali Consigliati</h3>
                 <div class="channels">
                     <div class="channel-fake">
-                        <div class="user-avatar-btn" style="width: 30px; height: 30px; font-size: 12px; background: #f15bb5;">DIR</div>
-                        <span>Director_SCP</span>
-                        <div class="status-dot"></div>
+                        <div class="user-avatar-btn" style="width: 30px; height: 30px; font-size: 12px; background: #f15bb5;" id="sideAvatar">DIR</div>
+                        <span id="sideName">Nessuno</span>
+                        <div class="status-dot" id="sideStatus"></div>
                     </div>
                 </div>
             </aside>
@@ -478,8 +756,10 @@
             <main class="content-area">
                 
                 <div class="page active" id="page-home">
-                    <div class="no-streams-box">
-                        <h3 id="noStreamsText">Al momento non ce nessuna stream riprova dopo !</h3>
+                    <div id="homeContent" style="height: 100%;">
+                        <div class="no-streams-box">
+                            <h3 id="noStreamsText">Al momento non ce nessuna stream riprova dopo !</h3>
+                        </div>
                     </div>
                 </div>
 
@@ -508,7 +788,7 @@
 
                         <div class="form-group">
                             <label id="lblProfDesc">Descrizione Canale</label>
-                            <input type="text" id="profBio" placeholder="Racconta qualcosa di te...">
+                            <input type="text" id="profBio" placeholder="Racconto qualcosa di te...">
                         </div>
 
                         <button class="auth-btn" style="background-color: #00f5d4; color: #0b0914;" onclick="saveProfile()" id="btnSaveProfile">Salva Modifiche</button>
@@ -518,24 +798,39 @@
                 <div class="page" id="page-obs">
                     <div class="obs-container">
                         <div class="obs-screen">
-                            <video id="obsVideoPreview" autoplay playsinline></video>
+                            <video id="obsVideoPreview" autoplay playsinline muted></video>
                         </div>
+                        
                         <div class="obs-controls">
                             <div>
                                 <div class="obs-header">
-                                    <h3>LIVE STUDIO (OBS-Web)</h3>
-                                    <p style="font-size: 12px; color: #8c82b3;">Stai trasmettendo la tua area di lavoro.</p>
+                                    <h3>LIVE STUDIO</h3>
+                                    <p style="font-size: 11px; color: #8c82b3;">Stai trasmettendo.</p>
                                 </div>
                                 <div style="display: flex; flex-direction: column; gap: 10px;">
                                     <div style="background: #1f1b35; padding: 10px; border-radius: 6px; font-size: 13px;">
                                         <strong>Stato:</strong> <span style="color: #00f5d4;">ONLINE</span>
                                     </div>
                                     <div style="background: #1f1b35; padding: 10px; border-radius: 6px; font-size: 13px;">
-                                        <strong>Risoluzione:</strong> Autodetect (1080p)
+                                        <strong>Spettatori:</strong> <span style="color: #00f5d4; font-weight: bold;" id="obsViewerCount">0</span>
+                                    </div>
+                                    <div style="background: #1f1b35; padding: 10px; border-radius: 6px; font-size: 11px; color: #ffadad; border: 1px dashed rgba(255, 173, 173, 0.4);">
+                                        💡 Se vedi uno specchio infinito qui, è perché stai guardando l'anteprima. Chiudi a icona il browser e gioca per trasmettere correttamente!
                                     </div>
                                 </div>
                             </div>
-                            <button class="obs-btn-stop" onclick="stopScreenShare()" id="btnStopLive">Interrompi Trasmissione</button>
+                            <button class="obs-btn-stop" onclick="stopScreenShare()" id="btnStopLive">Interrompi Live</button>
+                        </div>
+
+                        <div class="chat-container">
+                            <div class="chat-header">
+                                <span style="color: #f15bb5;">💬 REGIA LIVE CHAT</span>
+                            </div>
+                            <div class="chat-messages" id="obsChatMessages"></div>
+                            <div class="chat-input-area">
+                                <input type="text" id="obsChatInput" placeholder="Rispondi alla chat..." onkeypress="handleChatKeyPress(event, 'obs')">
+                                <button onclick="sendChatMessage('obs')">Invia</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -619,7 +914,7 @@
                 btnRegister: "Registrarse",
                 switchRegister: "¿No tienes cuenta? Regístrate",
                 switchLogin: "¿Ya tienes cuenta? Inicia sesión",
-                loginError: "¡Acceso incorrecto, inténtalo de nuevo!",
+                loginError: "¡Acceso incorrecto, inténtalo de nuovo!",
                 noStreams: "¡No hay transmisiones en vivo ahora, vuelve más tarde!",
                 profTitle: "Editar Perfil",
                 lblProfUser: "Usuario (Modificable cada 7 días)",
@@ -658,15 +953,56 @@
         let isRegisterMode = false;
         let currentUser = null;
         let localStream = null;
+        let isMixStreaming = false;
 
-        // CAMBIO LINGUA DINAMICO
+        // PEERJS E GESTIONE CONNESSIONI P2P PER CHAT
+        let peer = null;
+        let myPeerId = null;
+        let viewerConnections = []; // Lista delle connessioni attive per lo streamer (Host)
+        let hostConnection = null;  // Connessione attiva dello spettatore verso lo streamer
+
+        // CANVAS MIXING PER WEBCAM SU CONDIVISIONE SCHERMO
+        const screenVideoElement = document.createElement('video');
+        screenVideoElement.muted = true;
+        const webcamVideoElement = document.createElement('video');
+        webcamVideoElement.muted = true;
+
+        window.onload = function() {
+            updateSavedAccountsList();
+        };
+
+        function updateSavedAccountsList() {
+            const users = getUsers();
+            const container = document.getElementById('savedAccountsContainer');
+            const list = document.getElementById('savedAccountsList');
+            list.innerHTML = '';
+            
+            const keys = Object.keys(users);
+            if (keys.length > 0) {
+                container.style.display = 'block';
+                keys.forEach(username => {
+                    const btn = document.createElement('button');
+                    btn.className = 'saved-user-btn';
+                    btn.innerText = users[username].displayName || username;
+                    btn.onclick = () => {
+                        document.getElementById('authUsername').value = username;
+                        document.getElementById('authPassword').value = users[username].password;
+                    };
+                    list.appendChild(btn);
+                });
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
         function changeLanguage() {
             currentLang = document.getElementById('langSelector').value;
             const t = translations[currentLang];
+            const authSubmitBtn = document.getElementById('authSubmit');
+            const authErrorBox = document.getElementById('authError');
             
             document.getElementById('lblUser').innerText = t.lblUser;
             document.getElementById('lblPass').innerText = t.lblPass;
-            document.getElementById('noStreamsText').innerText = t.noStreams;
             document.getElementById('profTitle').innerText = t.profTitle;
             document.getElementById('lblProfUser').innerText = t.lblProfUser;
             document.getElementById('lblProfName').innerText = t.lblProfName;
@@ -674,6 +1010,11 @@
             document.getElementById('btnSaveProfile').innerText = t.btnSaveProfile;
             document.getElementById('sideTitle').innerText = t.sideTitle;
             document.getElementById('btnGoLive').innerText = t.btnGoLive;
+
+            const noStreamsTxt = document.getElementById('noStreamsText');
+            if (noStreamsTxt) {
+                noStreamsTxt.innerText = t.noStreams;
+            }
 
             if (isRegisterMode) {
                 document.getElementById('authTitle').innerText = t.registerTitle;
@@ -684,6 +1025,28 @@
                 document.getElementById('authSubmit').innerText = t.btnLogin;
                 document.getElementById('authSwitchText').innerHTML = t.switchRegister.replace("Registrati", `<span onclick="toggleAuthMode()" id="authLink">Registrati</span>`);
             }
+
+            // BLOCCO DEL TASTO SE LA LINGUA SELEZIONATA NON È L'ITALIANO
+            if (currentLang !== 'it') {
+                authSubmitBtn.disabled = true;
+                authErrorBox.innerText = "Registrazione e Login disabilitati in questa lingua! Torna su Italiano per sbloccare.";
+                authErrorBox.style.display = 'block';
+                
+                const link = document.getElementById('authLink');
+                if (link) {
+                    link.style.pointerEvents = 'none';
+                    link.style.opacity = '0.5';
+                }
+            } else {
+                authSubmitBtn.disabled = false;
+                authErrorBox.style.display = 'none';
+                
+                const link = document.getElementById('authLink');
+                if (link) {
+                    link.style.pointerEvents = 'auto';
+                    link.style.opacity = '1';
+                }
+            }
         }
 
         function toggleAuthMode() {
@@ -692,7 +1055,6 @@
             changeLanguage();
         }
 
-        // DATABASE ACCOUNT FITTIZIO IN LOCALSTORAGE
         function getUsers() {
             return JSON.parse(localStorage.getItem('zl_users')) || {};
         }
@@ -701,7 +1063,6 @@
             localStorage.setItem('zl_users', JSON.stringify(users));
         }
 
-        // AUTENTICAZIONE (LOGIN / REGISTRAZIONE)
         function handleAuthSubmit() {
             const userIn = document.getElementById('authUsername').value.trim().toLowerCase();
             const passIn = document.getElementById('authPassword').value.trim();
@@ -717,7 +1078,6 @@
             let users = getUsers();
 
             if (isRegisterMode) {
-                // Registrazione
                 if (users[userIn]) {
                     errBox.innerText = "Username occupato!";
                     errBox.style.display = 'block';
@@ -734,15 +1094,16 @@
                     isRegisterMode = false;
                     errBox.style.display = 'none';
                     alert("Registrazione completata! Ora puoi accedere.");
+                    updateSavedAccountsList();
                     changeLanguage();
                 }
             } else {
-                // Login
                 if (users[userIn] && users[userIn].password === passIn) {
                     currentUser = users[userIn];
                     document.getElementById('authScreen').style.display = 'none';
                     document.getElementById('appLayout').style.display = 'flex';
                     setupAppValues();
+                    initPeer();
                     showPage('home');
                 } else {
                     errBox.innerText = t.loginError;
@@ -751,7 +1112,6 @@
             }
         }
 
-        // POPOLAZIONE DATI APP
         function setupAppValues() {
             updateAvatarVisuals();
             document.getElementById('profUsername').value = currentUser.username;
@@ -774,7 +1134,6 @@
             }
         }
 
-        // SALVATAGGIO PROFILO CON TIMER 7 GIORNI
         function saveProfile() {
             const newUsername = document.getElementById('profUsername').value.trim().toLowerCase();
             const newDisplayName = document.getElementById('profDisplayName').value.trim();
@@ -789,7 +1148,6 @@
 
             let users = getUsers();
 
-            // Controllo cambio username
             if (newUsername !== currentUser.username) {
                 const now = Date.now();
                 const sevenDays = 7 * 24 * 60 * 60 * 1000;
@@ -808,7 +1166,6 @@
                     return;
                 }
 
-                // Esegui cambio chiave database per l'username
                 delete users[currentUser.username];
                 currentUser.username = newUsername;
                 currentUser.lastUsernameChange = now;
@@ -820,13 +1177,13 @@
             
             saveUsers(users);
             setupAppValues();
+            updateSavedAccountsList();
 
             successBox.innerText = t.successProfile;
             successBox.style.display = 'block';
             setTimeout(() => successBox.style.display = 'none', 3000);
         }
 
-        // CARICAMENTO AVATAR IN BASE64
         function uploadAvatar() {
             const file = document.getElementById('avatarUpload').files[0];
             if (!file) return;
@@ -839,49 +1196,420 @@
             reader.readAsDataURL(file);
         }
 
-        // NAVIGATION TRA LE SCHERMATE
         function showPage(pageId) {
             document.querySelectorAll('.page').forEach(page => {
                 page.classList.remove('active');
             });
             document.getElementById('page-' + pageId).classList.add('active');
+            
+            if(pageId === 'home') {
+                checkActiveStream();
+            }
         }
 
-        // COSE DA OBS - AVVIA CONDIVISIONE SCHERMO (WebRTC)
-        async function startScreenShare() {
-            try {
-                localStream = await navigator.mediaDevices.getDisplayMedia({
-                    video: true,
-                    audio: true
+        // ==========================================
+        // RETE P2P E GESTIONE INTEGRATA CHAT & SPETTATORI
+        // ==========================================
+
+        function initPeer() {
+            myPeerId = 'zlives-' + currentUser.username + '-' + Math.floor(Math.random() * 9999);
+            peer = new Peer(myPeerId);
+
+            peer.on('open', (id) => {
+                console.log('Connesso al server P2P con ID:', id);
+                checkActiveStream();
+            });
+
+            // LO STREAMER RICEVE RICHIESTE DI CONNESSIONE DAI VIEWERS
+            peer.on('connection', (conn) => {
+                viewerConnections.push(conn);
+
+                conn.on('open', () => {
+                    console.log("Un visualizzatore si è collegato!");
+                    if (localStream) {
+                        peer.call(conn.peer, localStream);
+                    }
+                    // Comunica il nuovo numero di spettatori connessi a tutti
+                    updateViewerCount();
+                    broadcastViewerCount();
                 });
 
-                // Mostra la finestra OBS con il segnale video della cattura dello schermo
+                // Lo streamer intercetta i messaggi in chat inviati dagli spettatori
+                conn.on('data', (data) => {
+                    if (data.type === 'chat') {
+                        addChatMessage(data.user, data.text, data.avatar, data.isStreamer);
+                        // Lo streamer ritrasmette il messaggio a tutti gli altri spettatori
+                        broadcastChatMessage(data);
+                    }
+                });
+
+                conn.on('close', () => {
+                    viewerConnections = viewerConnections.filter(c => c !== conn);
+                    updateViewerCount();
+                    broadcastViewerCount();
+                });
+            });
+
+            // IL VIEWER RICEVE IL FLUSSO VIDEO DALLO STREAMER
+            peer.on('call', (call) => {
+                console.log("Ricezione flusso video...");
+                call.answer();
+                call.on('stream', (remoteStream) => {
+                    const videoPlayer = document.getElementById('viewerVideoPlayer');
+                    if (videoPlayer) {
+                        videoPlayer.srcObject = remoteStream;
+                    }
+                });
+            });
+        }
+
+        // AGGIORNA E INVIA IL CONTATORE VISUALIZZATORI IN REALTIME
+        function updateViewerCount() {
+            const countEl = document.getElementById('obsViewerCount');
+            if (countEl) {
+                countEl.innerText = viewerConnections.length;
+            }
+        }
+
+        function broadcastViewerCount() {
+            const countData = {
+                type: 'viewer_count',
+                count: viewerConnections.length
+            };
+            viewerConnections.forEach(conn => {
+                if (conn.open) {
+                    conn.send(countData);
+                }
+            });
+        }
+
+        // FUNZIONE DI TRASMISSIONE CHAT (Dallo Streamer verso tutti i Viewers)
+        function broadcastChatMessage(msgData) {
+            viewerConnections.forEach(conn => {
+                if (conn.open) {
+                    conn.send(msgData);
+                }
+            });
+        }
+
+        // AGGIUNTA DINAMICA DEI MESSAGGI NELLE RISPETTIVE CHAT
+        function addChatMessage(user, text, avatar, isStreamer) {
+            const cleanText = escapeHTML(text);
+            const userLetter = user.charAt(0).toUpperCase();
+            
+            const messageHtml = `
+                <div class="chat-message">
+                    <div class="user-avatar-btn" style="width: 24px; height: 24px; font-size: 10px; flex-shrink: 0;">
+                        ${avatar ? `<img src="${avatar}" />` : userLetter}
+                    </div>
+                    <div class="chat-message-content">
+                        <span class="${isStreamer ? 'streamer-tag' : 'user-tag'}">${user}:</span>
+                        <span style="color: #efeff1;">${cleanText}</span>
+                    </div>
+                </div>
+            `;
+
+            const obsChatBox = document.getElementById('obsChatMessages');
+            const viewerChatBox = document.getElementById('viewerChatMessages');
+
+            if (obsChatBox) {
+                obsChatBox.insertAdjacentHTML('beforeend', messageHtml);
+                obsChatBox.scrollTop = obsChatBox.scrollHeight;
+            }
+            if (viewerChatBox) {
+                viewerChatBox.insertAdjacentHTML('beforeend', messageHtml);
+                viewerChatBox.scrollTop = viewerChatBox.scrollHeight;
+            }
+        }
+
+        // INVIO MESSAGGI DALLA TASTIERA (TASTO INVIO)
+        function handleChatKeyPress(event, role) {
+            if (event.key === 'Enter') {
+                sendChatMessage(role);
+            }
+        }
+
+        // AZIONE INVIO MESSAGGIO CHAT
+        function sendChatMessage(role) {
+            const inputId = role === 'obs' ? 'obsChatInput' : 'viewerChatInput';
+            const input = document.getElementById(inputId);
+            const text = input.value.trim();
+
+            if (!text) return;
+            input.value = '';
+
+            const msgPayload = {
+                type: 'chat',
+                user: currentUser.displayName || currentUser.username,
+                text: text,
+                avatar: currentUser.avatar || '',
+                isStreamer: role === 'obs'
+            };
+
+            if (role === 'obs') {
+                // Lo streamer scrive: mostra in locale e inoltra a tutti i viewers
+                addChatMessage(msgPayload.user, msgPayload.text, msgPayload.avatar, true);
+                broadcastChatMessage(msgPayload);
+            } else {
+                // Lo spettatore scrive: mostra in locale e spedisce allo streamer
+                if (hostConnection && hostConnection.open) {
+                    addChatMessage(msgPayload.user, msgPayload.text, msgPayload.avatar, false);
+                    hostConnection.send(msgPayload);
+                }
+            }
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // CONTROLLI POPUP OBS IMPOSTAZIONI LIVE
+        function openObsModal() {
+            document.getElementById('obsSetupModal').style.display = 'flex';
+        }
+
+        function closeObsModal() {
+            document.getElementById('obsSetupModal').style.display = 'none';
+        }
+
+        // AVVIO DIRETTA STREAMER E CATTURA MULTI-SORGENTE
+        async function confirmStartLive() {
+            const customTitleInput = document.getElementById('setupStreamTitle');
+            const streamTitle = customTitleInput.value.trim() || (currentUser.displayName.toUpperCase() + " LIVE");
+            
+            closeObsModal();
+            
+            const useCam = document.getElementById('setupCam').checked;
+            const useMic = document.getElementById('setupMic').checked;
+            const useSysAudio = document.getElementById('setupSysAudio').checked;
+
+            // Svuota la chat della regia OBS e azzera spettatori
+            document.getElementById('obsChatMessages').innerHTML = '';
+            document.getElementById('obsViewerCount').innerText = '0';
+
+            try {
+                // 1. Cattura dello Schermo principale
+                const screenStream = await navigator.mediaDevices.getDisplayMedia({
+                    video: { frameRate: { ideal: 60 }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                    audio: useSysAudio
+                });
+                screenVideoElement.srcObject = screenStream;
+                await screenVideoElement.play();
+
+                // 2. Cattura Webcam e Microfono (se attivi)
+                let cameraStream = null;
+                if (useCam || useMic) {
+                    try {
+                        cameraStream = await navigator.mediaDevices.getUserMedia({
+                            video: useCam ? { width: 320, height: 240 } : false,
+                            audio: useMic
+                        });
+                        if (useCam) {
+                            webcamVideoElement.srcObject = cameraStream;
+                            await webcamVideoElement.play();
+                        }
+                    } catch (err) {
+                        console.warn("Impossibile accedere alla Webcam/Microfono:", err);
+                        alert("Fotocamera o Microfono non disponibili, trasmetterò solo lo schermo.");
+                    }
+                }
+
+                // 3. Miscelazione Audio usando Web Audio API
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const audioDestination = audioContext.createMediaStreamDestination();
+
+                if (useSysAudio && screenStream.getAudioTracks().length > 0) {
+                    const src = audioContext.createMediaStreamSource(screenStream);
+                    src.connect(audioDestination);
+                }
+                if (useMic && cameraStream && cameraStream.getAudioTracks().length > 0) {
+                    const src = audioContext.createMediaStreamSource(cameraStream);
+                    src.connect(audioDestination);
+                }
+
+                // 4. Miscelazione Video usando un Canvas dinamico (Stile OBS!)
+                const canvas = document.createElement('canvas');
+                canvas.width = 1280;
+                canvas.height = 720;
+                const ctx = canvas.getContext('2d');
+
+                isMixStreaming = true;
+                function drawCanvasFrame() {
+                    if (!isMixStreaming) return;
+                    
+                    // Disegna lo schermo principale
+                    ctx.drawImage(screenVideoElement, 0, 0, 1280, 720);
+                    
+                    // Disegna l'overlay della Webcam in basso a destra (se attiva)
+                    if (useCam && webcamVideoElement.readyState === webcamVideoElement.HAVE_ENOUGH_DATA) {
+                        ctx.strokeStyle = '#f15bb5'; // Cornice neon rosa
+                        ctx.lineWidth = 4;
+                        ctx.strokeRect(950, 490, 304, 204);
+                        ctx.drawImage(webcamVideoElement, 952, 492, 300, 200);
+                    }
+                    requestAnimationFrame(drawCanvasFrame);
+                }
+                drawCanvasFrame();
+
+                // 5. Creazione del Flusso Finale Integrato
+                const canvasStream = canvas.captureStream(30);
+                const tracks = [];
+                
+                tracks.push(canvasStream.getVideoTracks()[0]);
+                
+                if (audioDestination.stream.getAudioTracks().length > 0) {
+                    tracks.push(audioDestination.stream.getAudioTracks()[0]);
+                }
+
+                localStream = new MediaStream(tracks);
+                localStream.screenTracks = screenStream;
+                localStream.cameraTracks = cameraStream;
+
+                // Mostra l'anteprima nello studio OBS
                 const videoPreview = document.getElementById('obsVideoPreview');
                 videoPreview.srcObject = localStream;
-                
+
                 showPage('obs');
 
-                // Se l'utente termina la cattura dallo strumento del browser nativo
-                localStream.getVideoTracks()[0].onended = function () {
+                // Salvataggio stato live in locale con Titolo Personalizzato
+                localStorage.setItem('active_stream_peer_id', myPeerId);
+                localStorage.setItem('active_stream_title', streamTitle);
+                localStorage.setItem('active_stream_avatar', currentUser.avatar || '');
+
+                screenStream.getVideoTracks()[0].onended = function () {
                     stopScreenShare();
                 };
 
             } catch (err) {
-                console.error("Cancellato o Errore nel caricamento della condivisione schermo: ", err);
-                alert("Condivisione schermo annullata o non supportata dal browser.");
+                console.error("Errore di configurazione Live:", err);
+                alert("Impossibile avviare la condivisione dello schermo.");
             }
         }
 
-        // FERMA LA DIRETTA
         function stopScreenShare() {
+            isMixStreaming = false;
+            
             if (localStream) {
-                let tracks = localStream.getTracks();
-                tracks.forEach(track => track.stop());
+                if (localStream.screenTracks) {
+                    localStream.screenTracks.getTracks().forEach(track => track.stop());
+                }
+                if (localStream.cameraTracks) {
+                    localStream.cameraTracks.getTracks().forEach(track => track.stop());
+                }
+                localStream.getTracks().forEach(track => track.stop());
                 localStream = null;
             }
+            
             document.getElementById('obsVideoPreview').srcObject = null;
+            
+            // Chiudi tutte le connessioni chat attive con i viewers
+            viewerConnections.forEach(conn => conn.close());
+            viewerConnections = [];
+
+            localStorage.removeItem('active_stream_peer_id');
+            localStorage.removeItem('active_stream_title');
+            localStorage.removeItem('active_stream_avatar');
+            
             showPage('home');
         }
+
+        // CONTROLLO ATTIVITÀ STREAM PER GLI SPETTATORI CON COSTRUZIONE CHAT
+        function checkActiveStream() {
+            const activeHostId = localStorage.getItem('active_stream_peer_id');
+            const activeTitle = localStorage.getItem('active_stream_title');
+            const activeAvatar = localStorage.getItem('active_stream_avatar');
+            const homeContent = document.getElementById('homeContent');
+            
+            const sideName = document.getElementById('sideName');
+            const sideStatus = document.getElementById('sideStatus');
+            const sideAvatar = document.getElementById('sideAvatar');
+
+            if (activeHostId && activeHostId !== myPeerId) {
+                // Lo spettatore entra: Genera sia il player video che il pannello chat a destra
+                homeContent.innerHTML = `
+                    <div class="viewer-live-layout">
+                        <div class="viewer-player-container">
+                            <video id="viewerVideoPlayer" autoplay playsinline></video>
+                            <div style="display: flex; gap: 15px; align-items: center; margin-top: 10px;">
+                                <div class="profile-pic-preview" style="width: 50px; height: 50px; border: 2px solid #00f5d4;" id="viewerAvatar">LIVE</div>
+                                <div>
+                                    <h2 style="font-size: 20px;">${activeTitle}</h2>
+                                    <p style="color: #00f5d4; font-weight: bold; font-size: 13px;">🔴 IN DIRETTA • <span id="viewerLiveCount">0</span> Spettatori</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-container">
+                            <div class="chat-header">
+                                <span style="color: #00f5d4;">💬 CHAT DEL CANALE</span>
+                            </div>
+                            <div class="chat-messages" id="viewerChatMessages"></div>
+                            <div class="chat-input-area">
+                                <input type="text" id="viewerChatInput" placeholder="Scrivi in chat..." onkeypress="handleChatKeyPress(event, 'viewer')">
+                                <button onclick="sendChatMessage('viewer')">Invia</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const viewerAvatar = document.getElementById('viewerAvatar');
+                if (activeAvatar) {
+                    viewerAvatar.innerHTML = `<img src="${activeAvatar}" />`;
+                } else {
+                    viewerAvatar.innerHTML = activeTitle.charAt(0);
+                }
+
+                sideName.innerText = activeTitle;
+                sideStatus.classList.add('online');
+                if (activeAvatar) {
+                    sideAvatar.innerHTML = `<img src="${activeAvatar}" />`;
+                } else {
+                    sideAvatar.innerHTML = activeTitle.charAt(0);
+                }
+
+                console.log("Connessione automatica P2P allo streamer: " + activeHostId);
+                
+                // Connessione canale dati (Chat e Contatore Spettatori)
+                hostConnection = peer.connect(activeHostId);
+                
+                hostConnection.on('data', (data) => {
+                    if (data.type === 'chat') {
+                        addChatMessage(data.user, data.text, data.avatar, data.isStreamer);
+                    } else if (data.type === 'viewer_count') {
+                        // Aggiorna il contatore degli spettatori connessi ricevuto dall'host
+                        const liveCountEl = document.getElementById('viewerLiveCount');
+                        if (liveCountEl) {
+                            liveCountEl.innerText = data.count;
+                        }
+                    }
+                });
+
+            } else {
+                // Nessuna live attiva
+                if (hostConnection) {
+                    hostConnection.close();
+                    hostConnection = null;
+                }
+
+                homeContent.innerHTML = `
+                    <div class="no-streams-box">
+                        <h3 id="noStreamsText">${translations[currentLang].noStreams}</h3>
+                    </div>
+                `;
+
+                sideName.innerText = "Nessuno";
+                sideStatus.classList.remove('online');
+                sideAvatar.innerHTML = "DIR";
+            }
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'active_stream_peer_id') {
+                checkActiveStream();
+            }
+        });
     </script>
 </body>
 </html>
